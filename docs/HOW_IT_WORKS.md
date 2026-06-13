@@ -148,11 +148,13 @@ Open-Inspect supports two backend patterns:
 
 - **Modal**: near-instant startup plus filesystem snapshot restore
 - **Daytona**: persistent stop/start sandboxes via direct REST API calls
+- **E2B**: template-backed sandboxes with filesystem snapshots via the E2B API
 - **Vercel Sandboxes**: filesystem snapshot restore and repo-image builds via the Vercel Sandbox API
 
-Modal and Vercel support repo-image builds and live filesystem snapshot restore. Daytona uses
-persistent sandboxes instead: the control plane stops the sandbox on inactivity or stale heartbeat,
-then resumes that same sandbox later with the same logical sandbox ID and auth token.
+Modal and Vercel support repo-image builds and live filesystem snapshot restore. E2B supports
+snapshot/restore but not Open-Inspect repo-image builds yet. Daytona uses persistent sandboxes
+instead: the control plane stops the sandbox on inactivity or stale heartbeat, then resumes that
+same sandbox later with the same logical sandbox ID and auth token.
 
 ### Clients
 
@@ -482,8 +484,8 @@ You can configure environment variables (API keys, credentials) at global or per
 - Injected into sandboxes at startup
 - Never exposed to clients (only key names are visible)
 
-> **Daytona and Vercel users**: LLM API keys (e.g., `ANTHROPIC_API_KEY` for Claude models) must be
-> added as global secrets. Modal injects these automatically via its own secrets mechanism.
+> **Daytona, E2B, and Vercel users**: LLM API keys (e.g., `ANTHROPIC_API_KEY` for Claude models)
+> must be added as global secrets. Modal injects these automatically via its own secrets mechanism.
 
 See [Secrets Management](./SECRETS.md) for setup instructions.
 

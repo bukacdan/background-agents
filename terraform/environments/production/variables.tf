@@ -316,6 +316,41 @@ variable "daytona_target" {
   default     = ""
 }
 
+variable "e2b_api_key" {
+  description = "E2B API key for sandbox creation"
+  type        = string
+  sensitive   = true
+  default     = ""
+
+  validation {
+    condition     = var.sandbox_provider != "e2b" || length(var.e2b_api_key) > 0
+    error_message = "e2b_api_key must be set when sandbox_provider = 'e2b'."
+  }
+}
+
+variable "e2b_template_id" {
+  description = "E2B template ID or alias containing the Open-Inspect sandbox runtime"
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.sandbox_provider != "e2b" || length(var.e2b_template_id) > 0
+    error_message = "e2b_template_id must be set when sandbox_provider = 'e2b'."
+  }
+}
+
+variable "e2b_api_base_url" {
+  description = "Optional E2B platform API base URL override"
+  type        = string
+  default     = ""
+}
+
+variable "e2b_sandbox_domain" {
+  description = "Optional E2B sandbox public URL domain override"
+  type        = string
+  default     = ""
+}
+
 variable "vercel_sandbox_token" {
   description = "Vercel API token for the Vercel Sandbox API"
   type        = string
@@ -380,13 +415,13 @@ variable "nextauth_secret" {
 # =============================================================================
 
 variable "sandbox_provider" {
-  description = "Sandbox backend for session execution: 'modal', 'daytona', or 'vercel'"
+  description = "Sandbox backend for session execution: 'modal', 'daytona', 'vercel', or 'e2b'"
   type        = string
   default     = "modal"
 
   validation {
-    condition     = contains(["modal", "daytona", "vercel"], var.sandbox_provider)
-    error_message = "sandbox_provider must be 'modal', 'daytona', or 'vercel'."
+    condition     = contains(["modal", "daytona", "vercel", "e2b"], var.sandbox_provider)
+    error_message = "sandbox_provider must be 'modal', 'daytona', 'vercel', or 'e2b'."
   }
 }
 

@@ -15,11 +15,11 @@ This guide walks you through deploying your own instance of Open-Inspect using T
 
 Open-Inspect uses Terraform to automate deployment across multiple cloud providers:
 
-| Provider                                          | Purpose                          | What Terraform Creates                                                   |
-| ------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------ |
-| **Cloudflare**                                    | Control plane, session state     | Workers, KV namespaces, Durable Objects, D1 Database                     |
-| **Vercel** _or_ **Cloudflare Workers**            | Web application                  | Project + env vars (Vercel) _or_ Worker via OpenNext (Cloudflare)        |
-| **Modal**, **Daytona**, _or_ **Vercel Sandboxes** | Sandbox execution infrastructure | Modal app deployment, Daytona API config, _or_ Vercel Sandbox API config |
+| Provider                                                   | Purpose                          | What Terraform Creates                                                                        |
+| ---------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------- |
+| **Cloudflare**                                             | Control plane, session state     | Workers, KV namespaces, Durable Objects, D1 Database                                          |
+| **Vercel** _or_ **Cloudflare Workers**                     | Web application                  | Project + env vars (Vercel) _or_ Worker via OpenNext (Cloudflare)                             |
+| **Modal**, **Daytona**, **E2B**, _or_ **Vercel Sandboxes** | Sandbox execution infrastructure | Modal app deployment, Daytona API config, E2B template config, _or_ Vercel Sandbox API config |
 
 > **Web platform choice**: Set `web_platform` in your `terraform.tfvars` to `"vercel"` (default) or
 > `"cloudflare"`. The Cloudflare option deploys the Next.js app as a Cloudflare Worker using
@@ -42,6 +42,7 @@ Create accounts on these services before continuing:
 | [Vercel](https://vercel.com) _(optional)_           | Web application hosting (only if `web_platform = "vercel"`)    |
 | [Modal](https://modal.com) _(optional)_             | Sandbox infrastructure when `sandbox_provider = "modal"`       |
 | [Daytona](https://app.daytona.io) _(optional)_      | Sandbox infrastructure when `sandbox_provider = "daytona"`     |
+| [E2B](https://e2b.dev) _(optional)_                 | Sandbox infrastructure when `sandbox_provider = "e2b"`         |
 | [Vercel Sandboxes](https://vercel.com) _(optional)_ | Sandbox infrastructure when `sandbox_provider = "vercel"`      |
 | [GitHub](https://github.com/settings/developers)    | OAuth + repository access                                      |
 | [Anthropic](https://console.anthropic.com)          | Claude API                                                     |
@@ -181,6 +182,27 @@ The control plane calls the Daytona REST API directly — no shim service to dep
 > **Important**: Unlike Modal, the Daytona provider does not automatically inject LLM API keys into
 > sandboxes. If you plan to use Claude models, add `ANTHROPIC_API_KEY` as a **global secret** in
 > Settings > Secrets after deploying. See [Secrets Management](SECRETS.md) for details.
+
+### E2B
+
+> Only required when `sandbox_provider = "e2b"`.
+
+1. Create an [E2B](https://e2b.dev) account and generate an API key from the dashboard.
+2. Build an E2B template that contains the Open-Inspect sandbox runtime and its dependencies (Python
+   3.12, Node.js, OpenCode, `agent-browser`, Chrome dependencies, `ffmpeg`, and the
+   `sandbox_runtime` package). The template must have `/workspace` as the working directory; the
+   control plane starts `python3 -m sandbox_runtime.entrypoint` after creating each sandbox.
+3. Set `sandbox_provider = "e2b"` in `terraform.tfvars`.
+4. Set `e2b_api_key` and `e2b_template_id` in `terraform.tfvars`. `e2b_template_id` can be the
+   template ID or alias accepted by the E2B Create Sandbox API.
+
+E2B supports persistent snapshots. Open-Inspect saves an E2B snapshot on inactivity and uses the
+returned snapshot ID as the template for later restores. E2B repo-image prebuilds are not wired up
+in this initial provider.
+
+> **Important**: Like Daytona and Vercel, E2B does not automatically inject LLM API keys into
+> sandboxes. Add keys such as `ANTHROPIC_API_KEY` as global secrets in Settings > Secrets after
+> deploying.
 
 ### Vercel Sandboxes
 
@@ -392,13 +414,19 @@ modal_workspace             = "your-modal-workspace"
 modal_environment           = "your-modal-environment"
 modal_environment_web_suffix = "your-modal-web-suffix" # Lowercase letters, digits, dashes; empty for https://workspace--... endpoints
 
-# Sandbox provider: "modal" (default), "daytona", or "vercel"
+# Sandbox provider: "modal" (default), "daytona", "e2b", or "vercel"
 # sandbox_provider          = "modal"
 
 # Daytona (only required when sandbox_provider = "daytona")
 # daytona_api_url           = "https://app.daytona.io/api"
 # daytona_api_key           = "your-daytona-api-key"
 # daytona_base_snapshot     = "your-snapshot-name"
+
+# E2B (only required when sandbox_provider = "e2b")
+# e2b_api_key               = "your-e2b-api-key"
+# e2b_template_id           = "your-e2b-template-id-or-alias"
+# e2b_api_base_url          = "" # Optional override
+# e2b_sandbox_domain        = "" # Optional override; defaults to e2b.app
 
 # Vercel Sandboxes (only required when sandbox_provider = "vercel")
 # vercel_sandbox_token      = "your-vercel-token"
@@ -722,11 +750,15 @@ Go to your fork's Settings → Secrets and variables → Actions, and add:
 | `MODAL_WORKSPACE`                | Modal workspace name                                                                        |
 | `MODAL_ENVIRONMENT`              | Modal environment name (defaults to `main`)                                                 |
 | `MODAL_ENVIRONMENT_WEB_SUFFIX`   | Modal environment web suffix for endpoint URLs; lowercase letters, digits, dashes, or empty |
-| `SANDBOX_PROVIDER`               | `modal`, `daytona`, or `vercel`                                                             |
+| `SANDBOX_PROVIDER`               | `modal`, `daytona`, `e2b`, or `vercel`                                                      |
 | `DAYTONA_API_URL`                | Daytona API URL _(only if `sandbox_provider = "daytona"`)_                                  |
 | `DAYTONA_API_KEY`                | Daytona API key _(only if `sandbox_provider = "daytona"`)_                                  |
 | `DAYTONA_BASE_SNAPSHOT`          | Daytona base snapshot name _(only if `sandbox_provider = "daytona"`)_                       |
 | `DAYTONA_TARGET`                 | Optional Daytona target name                                                                |
+| `E2B_API_KEY`                    | E2B API key _(only if `sandbox_provider = "e2b"`)_                                          |
+| `E2B_TEMPLATE_ID`                | E2B template ID or alias _(only if `sandbox_provider = "e2b"`)_                             |
+| `E2B_API_BASE_URL`               | Optional E2B API base URL override                                                          |
+| `E2B_SANDBOX_DOMAIN`             | Optional E2B sandbox domain override                                                        |
 | `VERCEL_SANDBOX_TOKEN`           | Vercel API token _(only if `sandbox_provider = "vercel"`)_                                  |
 | `VERCEL_SANDBOX_PROJECT_ID`      | Vercel project ID for sandbox sessions _(only if `sandbox_provider = "vercel"`)_            |
 | `VERCEL_SANDBOX_TEAM_ID`         | Optional Vercel team/account ID for sandbox sessions                                        |
@@ -907,11 +939,12 @@ If the bot doesn't see the original message when tagged in a thread reply:
 5. For PR reviews, ensure auto-review is enabled for the repository and the PR is not a draft
 6. For comment actions, ensure the bot is @mentioned in a **PR** comment (not an issue)
 
-### "Model not found" errors (Daytona or Vercel provider)
+### "Model not found" errors (Daytona, E2B, or Vercel provider)
 
-If sessions fail with "Model not found" when using `sandbox_provider = "daytona"` or
-`sandbox_provider = "vercel"`, the required LLM API key is likely missing. Unlike Modal (which
-injects keys automatically), these providers require you to add them as global secrets:
+If sessions fail with "Model not found" when using `sandbox_provider = "daytona"`,
+`sandbox_provider = "e2b"`, or `sandbox_provider = "vercel"`, the required LLM API key is likely
+missing. Unlike Modal (which injects keys automatically), these providers require you to add them as
+global secrets:
 
 1. Go to **Settings > Secrets** in the web app
 2. Select **All Repositories (Global)** from the scope dropdown

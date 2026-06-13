@@ -35,6 +35,11 @@ export {
 export { ModalSandboxProvider, createModalProvider } from "./providers/modal-provider";
 export { DaytonaSandboxProvider, createDaytonaProvider } from "./providers/daytona-provider";
 export {
+  E2BSandboxProvider,
+  createE2BProvider,
+  type E2BProviderConfig,
+} from "./providers/e2b-provider";
+export {
   VercelSandboxProvider,
   createVercelProvider,
   type VercelProviderConfig,
@@ -72,6 +77,16 @@ export {
   type DaytonaSandboxResponse,
   type DaytonaCreateSandboxParams,
 } from "./daytona-rest-client";
+export {
+  E2BRestClient,
+  E2BApiError,
+  E2BNotFoundError,
+  createE2BRestClient,
+  type E2BRestConfig,
+  type E2BSandbox,
+  type E2BCreateSandboxParams,
+  type E2BSnapshotInfo,
+} from "./e2b-rest-client";
 export {
   resolveSandboxBackendName,
   isModalSandboxBackend,

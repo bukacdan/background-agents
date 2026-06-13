@@ -2,6 +2,7 @@ locals {
   name_suffix         = var.deployment_name
   use_modal_backend   = var.sandbox_provider == "modal"
   use_daytona_backend = var.sandbox_provider == "daytona"
+  use_e2b_backend     = var.sandbox_provider == "e2b"
   use_vercel_backend  = var.sandbox_provider == "vercel"
 
   # URLs for cross-service configuration

@@ -82,6 +82,15 @@ module "control_plane_worker" {
     local.use_daytona_backend && var.daytona_target != "" ? [
       { name = "DAYTONA_TARGET", value = var.daytona_target },
     ] : [],
+    local.use_e2b_backend ? [
+      { name = "E2B_TEMPLATE_ID", value = var.e2b_template_id },
+    ] : [],
+    local.use_e2b_backend && var.e2b_api_base_url != "" ? [
+      { name = "E2B_API_BASE_URL", value = var.e2b_api_base_url },
+    ] : [],
+    local.use_e2b_backend && var.e2b_sandbox_domain != "" ? [
+      { name = "E2B_SANDBOX_DOMAIN", value = var.e2b_sandbox_domain },
+    ] : [],
     local.use_vercel_backend ? [
       { name = "VERCEL_PROJECT_ID", value = var.vercel_sandbox_project_id },
       { name = "VERCEL_RUNTIME", value = var.vercel_sandbox_runtime },
@@ -119,6 +128,9 @@ module "control_plane_worker" {
     ] : [],
     local.use_daytona_backend ? [
       { name = "DAYTONA_API_KEY", value = var.daytona_api_key },
+    ] : [],
+    local.use_e2b_backend ? [
+      { name = "E2B_API_KEY", value = var.e2b_api_key },
     ] : [],
     local.use_vercel_backend ? [
       { name = "VERCEL_TOKEN", value = var.vercel_sandbox_token },

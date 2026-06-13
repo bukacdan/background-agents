@@ -224,6 +224,10 @@ jobs:
           TF_VAR_daytona_api_key: ${{ secrets.DAYTONA_API_KEY }}
           TF_VAR_daytona_base_snapshot: ${{ secrets.DAYTONA_BASE_SNAPSHOT }}
           TF_VAR_daytona_target: ${{ secrets.DAYTONA_TARGET }}
+          TF_VAR_e2b_api_key: ${{ secrets.E2B_API_KEY }}
+          TF_VAR_e2b_template_id: ${{ secrets.E2B_TEMPLATE_ID }}
+          TF_VAR_e2b_api_base_url: ${{ secrets.E2B_API_BASE_URL }}
+          TF_VAR_e2b_sandbox_domain: ${{ secrets.E2B_SANDBOX_DOMAIN }}
           TF_VAR_vercel_sandbox_token: ${{ secrets.VERCEL_SANDBOX_TOKEN }}
           TF_VAR_vercel_sandbox_project_id: ${{ secrets.VERCEL_SANDBOX_PROJECT_ID }}
           TF_VAR_vercel_sandbox_team_id: ${{ secrets.VERCEL_SANDBOX_TEAM_ID }}
@@ -364,6 +368,10 @@ jobs:
           TF_VAR_daytona_api_key: ${{ secrets.DAYTONA_API_KEY }}
           TF_VAR_daytona_base_snapshot: ${{ secrets.DAYTONA_BASE_SNAPSHOT }}
           TF_VAR_daytona_target: ${{ secrets.DAYTONA_TARGET }}
+          TF_VAR_e2b_api_key: ${{ secrets.E2B_API_KEY }}
+          TF_VAR_e2b_template_id: ${{ secrets.E2B_TEMPLATE_ID }}
+          TF_VAR_e2b_api_base_url: ${{ secrets.E2B_API_BASE_URL }}
+          TF_VAR_e2b_sandbox_domain: ${{ secrets.E2B_SANDBOX_DOMAIN }}
           TF_VAR_vercel_sandbox_token: ${{ secrets.VERCEL_SANDBOX_TOKEN }}
           TF_VAR_vercel_sandbox_project_id: ${{ secrets.VERCEL_SANDBOX_PROJECT_ID }}
           TF_VAR_vercel_sandbox_team_id: ${{ secrets.VERCEL_SANDBOX_TEAM_ID }}

@@ -30,17 +30,23 @@ describe("resolveSandboxBackendName", () => {
     expect(resolveSandboxBackendName("vercel")).toBe("vercel");
   });
 
+  it('returns "e2b" for "e2b"', () => {
+    expect(resolveSandboxBackendName("e2b")).toBe("e2b");
+  });
+
   it("is case-insensitive", () => {
     expect(resolveSandboxBackendName("MODAL")).toBe("modal");
     expect(resolveSandboxBackendName("Daytona")).toBe("daytona");
     expect(resolveSandboxBackendName("DAYTONA")).toBe("daytona");
     expect(resolveSandboxBackendName("VERCEL")).toBe("vercel");
+    expect(resolveSandboxBackendName("E2B")).toBe("e2b");
   });
 
   it("trims whitespace", () => {
     expect(resolveSandboxBackendName("  modal  ")).toBe("modal");
     expect(resolveSandboxBackendName("  daytona  ")).toBe("daytona");
     expect(resolveSandboxBackendName("  vercel  ")).toBe("vercel");
+    expect(resolveSandboxBackendName("  e2b  ")).toBe("e2b");
   });
 
   it("throws for unsupported provider", () => {
@@ -65,6 +71,10 @@ describe("isModalSandboxBackend", () => {
   it("returns false for vercel", () => {
     expect(isModalSandboxBackend("vercel")).toBe(false);
   });
+
+  it("returns false for e2b", () => {
+    expect(isModalSandboxBackend("e2b")).toBe(false);
+  });
 });
 
 describe("supportsRepoImageBackend", () => {
@@ -74,7 +84,8 @@ describe("supportsRepoImageBackend", () => {
     expect(supportsRepoImageBackend(undefined)).toBe(true);
   });
 
-  it("returns false for daytona", () => {
+  it("returns false for daytona and e2b", () => {
     expect(supportsRepoImageBackend("daytona")).toBe(false);
+    expect(supportsRepoImageBackend("e2b")).toBe(false);
   });
 });

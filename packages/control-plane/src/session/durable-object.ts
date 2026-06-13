@@ -14,9 +14,11 @@ import { resolveAppName, timingSafeEqual } from "@open-inspect/shared";
 import { generateId, hashToken, encryptToken, decryptToken } from "../auth/crypto";
 import { buildModalSandboxDashboardUrl, createModalClient } from "../sandbox/client";
 import { createDaytonaRestClient } from "../sandbox/daytona-rest-client";
+import { createE2BRestClient } from "../sandbox/e2b-rest-client";
 import { createVercelSandboxClient } from "../sandbox/providers/vercel/client";
 import { createModalProvider } from "../sandbox/providers/modal-provider";
 import { createDaytonaProvider } from "../sandbox/providers/daytona-provider";
+import { createE2BProvider } from "../sandbox/providers/e2b-provider";
 import { createVercelProvider } from "../sandbox/providers/vercel/provider";
 import { resolveSandboxBackendName, supportsRepoImageBackend } from "../sandbox/provider-name";
 import { createLogger, parseLogLevel } from "../logger";
@@ -587,6 +589,30 @@ export class SessionDO extends DurableObject<Env> {
           // Reuses API key as HMAC secret for code-server password derivation
           // (distinct message prefix prevents collision with auth use)
           codeServerPasswordSecret: this.env.DAYTONA_API_KEY,
+        });
+      }
+
+      if (sandboxBackend === "e2b") {
+        if (!this.env.E2B_API_KEY || !this.env.E2B_TEMPLATE_ID) {
+          throw new Error("E2B_API_KEY and E2B_TEMPLATE_ID are required when SANDBOX_PROVIDER=e2b");
+        }
+
+        const e2bClient = createE2BRestClient({
+          apiKey: this.env.E2B_API_KEY,
+          templateId: this.env.E2B_TEMPLATE_ID,
+          apiBaseUrl: this.env.E2B_API_BASE_URL,
+          sandboxDomain: this.env.E2B_SANDBOX_DOMAIN,
+          autoPause: false,
+          allowPublicTraffic: true,
+          secure: false,
+        });
+
+        return createE2BProvider(e2bClient, {
+          scmProvider: resolveScmProviderFromEnv(this.env.SCM_PROVIDER),
+          gitlabAccessToken: this.env.GITLAB_ACCESS_TOKEN,
+          // Reuses API key as HMAC secret for code-server password derivation
+          // (distinct message prefix prevents collision with auth use)
+          codeServerPasswordSecret: this.env.E2B_API_KEY,
         });
       }
 
